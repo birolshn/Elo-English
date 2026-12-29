@@ -6,6 +6,7 @@ import '../models/models.dart';
 import '../providers/conversation_provider.dart';
 import '../providers/premium_provider.dart';
 import 'trial_offer_screen.dart';
+import '../widgets/ai_consent_dialog.dart';
 
 /// Data model for a goal option
 class GoalOption {
@@ -848,7 +849,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
   }
 
-  void _startTrialScenario() {
+  Future<void> _startTrialScenario() async {
+    if (!await ensureAiConsent(context) || !mounted) return;
     final provider = Provider.of<ConversationProvider>(context, listen: false);
     provider.setScenario(
       Scenario(

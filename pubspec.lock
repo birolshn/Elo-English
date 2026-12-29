@@ -1021,14 +1021,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.7.11"
-  tiktok_business_sdk:
-    dependency: "direct main"
-    description:
-      name: tiktok_business_sdk
-      sha256: "66dd10f4b77e127256cfcb605fc2de53a44fdb97781a263a120891fe5388496d"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.1"
   timezone:
     dependency: "direct main"
     description:

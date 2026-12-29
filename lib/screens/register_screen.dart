@@ -1,9 +1,10 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../providers/auth_provider.dart';
-import 'package:tiktok_business_sdk/tiktok_business_sdk.dart';
-import 'package:tiktok_business_sdk/tiktok_business_sdk_platform_interface.dart';
+import '../widgets/apple_sign_in_section.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -42,16 +43,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     if (mounted) {
       if (success) {
-        // TikTok Event Tracking
-        try {
-          final tiktokSdk = TiktokBusinessSdk();
-          await tiktokSdk.trackTTEvent(
-            event: EventName.Registration,
-          );
-        } catch (e) {
-          debugPrint('TikTok Registration Event Tracking Error: $e');
-        }
-
         // Registration successful - sign out and redirect to login
         await authProvider.signOut();
         ScaffoldMessenger.of(context).showSnackBar(
@@ -351,6 +342,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                   ),
                         ),
                       ),
+
+                      if (Platform.isIOS) ...[
+                        const SizedBox(height: 20),
+                        const AppleSignInSection(
+                          label: 'Sign up with Apple',
+                          popToRootOnSuccess: true,
+                        ),
+                      ],
 
                       const SizedBox(height: 20),
 

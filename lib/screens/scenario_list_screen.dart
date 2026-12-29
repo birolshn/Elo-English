@@ -8,6 +8,7 @@ import '../providers/premium_provider.dart';
 import '../providers/scenario_provider.dart';
 import '../widgets/premium_popup.dart';
 import '../widgets/custom_scenario_dialog.dart';
+import '../widgets/ai_consent_dialog.dart';
 
 class ScenarioListScreen extends StatefulWidget {
   const ScenarioListScreen({super.key});
@@ -236,6 +237,7 @@ class _ScenarioListScreenState extends State<ScenarioListScreen> {
         ),
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () async {
+            if (!await ensureAiConsent(context) || !context.mounted) return;
             final scenario = await CustomScenarioDialog.show(context);
             // Diğer senaryolarla aynı kredi / premium kontrolünden geçir
             if (scenario != null && context.mounted) {
@@ -253,7 +255,7 @@ class _ScenarioListScreenState extends State<ScenarioListScreen> {
     );
   }
 
-  void _handleScenarioTap(BuildContext context, Scenario scenario) {
+  Future<void> _handleScenarioTap(BuildContext context, Scenario scenario) async {
     final userProvider = context.read<UserProvider>();
     final premiumProvider = context.read<PremiumProvider>();
 
@@ -268,6 +270,9 @@ class _ScenarioListScreenState extends State<ScenarioListScreen> {
       _showDailyLimitDialog(context, cost);
       return;
     }
+
+    // Kredi düşmeden ve süre başlamadan önce yapay zekâ onayı
+    if (!await ensureAiConsent(context) || !context.mounted) return;
 
     // Senaryo sayısını artır ve konuşmayı başlat
     userProvider.incrementDailyScenarioCount(cost);

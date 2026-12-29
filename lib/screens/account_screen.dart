@@ -9,6 +9,7 @@ import '../providers/premium_provider.dart';
 import '../providers/user_provider.dart';
 import 'privacy_policy_screen.dart';
 import '../services/api_service.dart';
+import '../widgets/delete_account_dialog.dart';
 import '../widgets/premium_popup.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -699,50 +700,8 @@ class AccountScreen extends StatelessWidget {
   void _showDeleteAccountDialog(BuildContext context) {
     showDialog(
       context: context,
-      builder:
-          (context) => AlertDialog(
-            title: const Row(
-              children: [
-                Icon(Icons.warning_rounded, color: Colors.red, size: 28),
-                SizedBox(width: 12),
-                Text('Delete Account'),
-              ],
-            ),
-            content: const Text(
-              'Your account will be permanently deleted.\n\nThis action cannot be undone. All your data will be cleared.\n\nDo you want to continue?',
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('Cancel'),
-              ),
-              TextButton(
-                onPressed: () async {
-                  Navigator.pop(context);
-                  final authProvider = context.read<AuthProvider>();
-                  final success = await authProvider.deleteAccount();
-                  if (!success && context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          authProvider.errorMessage ??
-                              'Deleting your account will permanently remove all your data. This action cannot be undone.',
-                        ),
-                        backgroundColor: Colors.red.shade600,
-                      ),
-                    );
-                  }
-                },
-                child: const Text(
-                  'Yes, Delete',
-                  style: TextStyle(
-                    color: Colors.red,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
-            ],
-          ),
+      barrierDismissible: false,
+      builder: (_) => const DeleteAccountDialog(),
     );
   }
 

@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/user_provider.dart';
 import '../providers/premium_provider.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import '../widgets/ai_consent_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -13,6 +14,11 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  Future<void> _openAiScreen(String route) async {
+    if (!await ensureAiConsent(context) || !mounted) return;
+    Navigator.pushNamed(context, route);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -165,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       // Ücretsiz kullanıcılar haftada 1 sınav yapabilir; kota sınav ekranında kontrol edilir
                       isPremium: !context.watch<PremiumProvider>().isPremium,
                       badgeLabel: '1 FREE TEST / WEEK',
-                      onTap: () => Navigator.pushNamed(context, '/ielts-exam'),
+                      onTap: () => _openAiScreen('/ielts-exam'),
                     ),
 
                     const SizedBox(height: 24),
@@ -216,7 +222,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       subtitle: 'Listen & repeat native speech to master accent',
                       badge: 'Accent',
                       color: const Color(0xFF4F46E5),
-                      onTap: () => Navigator.pushNamed(context, '/shadowing'),
+                      onTap: () => _openAiScreen('/shadowing'),
                     ),
 
                     const SizedBox(height: 32),

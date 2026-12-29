@@ -56,6 +56,31 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Returns true when signed in. On false, [errorMessage] is null if the
+  /// user just closed the Apple sheet, so nothing should be shown.
+  Future<bool> signInWithApple() async {
+    _status = AuthStatus.loading;
+    _errorMessage = null;
+    notifyListeners();
+
+    try {
+      await _authService.signInWithApple();
+      _status = AuthStatus.authenticated;
+      notifyListeners();
+      return true;
+    } on AuthCancelledException {
+      _status =
+          _user == null ? AuthStatus.unauthenticated : AuthStatus.authenticated;
+      notifyListeners();
+      return false;
+    } catch (e) {
+      _status = AuthStatus.error;
+      _errorMessage = e.toString();
+      notifyListeners();
+      return false;
+    }
+  }
+
   Future<bool> register({
     required String email,
     required String password,
@@ -84,8 +109,14 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
-  Future<bool> deleteAccount() async {
+  /// Email accounts confirm deletion with their password, Apple ones do not.
+  bool get needsPasswordToDelete => _authService.needsPasswordToDelete;
+
+  Future<bool> deleteAccount({String? password}) async {
+    _errorMessage = null;
     try {
+      // Re-authenticate before touching any data, so a refusal deletes nothing.
+      await _authService.prepareAccountDeletion(password: password);
       final uid = _user?.uid;
       if (uid != null) {
         try {
@@ -99,6 +130,9 @@ class AuthProvider with ChangeNotifier {
       _user = null;
       notifyListeners();
       return true;
+    } on AuthCancelledException {
+      _errorMessage = null;
+      return false;
     } catch (e) {
       _errorMessage = e.toString();
       notifyListeners();

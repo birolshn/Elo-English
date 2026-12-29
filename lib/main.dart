@@ -27,7 +27,6 @@ import 'providers/ielts_provider.dart';
 import 'providers/scenario_provider.dart';
 import 'services/notification_service.dart';
 import 'services/api_service.dart';
-import 'package:tiktok_business_sdk/tiktok_business_sdk.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -68,19 +67,6 @@ Future<void> _initializeThirdPartySDKs() async {
   } catch (e) {
     debugPrint('⚠️ NotificationService initialization failed: $e');
   }
-
-  // TikTok SDK'sını konfigüre edin
-  try {
-    final tiktokSdk = TiktokBusinessSdk();
-    await tiktokSdk.initTiktokBusinessSdk(
-      accessToken: '', // TikTok Events Manager'dan alınan access token
-      appId: '6761770472',
-      ttAppId: '7646455276930809864',
-      openDebug: false, // Test ederken true yapabilirsiniz
-    );
-  } catch (e) {
-    debugPrint('⚠️ TikTok SDK initialization failed: $e');
-  }
 }
 
 Future<void> initializeRevenueCat() async {
@@ -90,6 +76,13 @@ Future<void> initializeRevenueCat() async {
       'appl_WYcKwTZCJwqCoeAHmjHTayNWBqw',
     );
     await Purchases.configure(configuration);
+    // Apple Ads atıfı: hangi kampanya/kelimenin deneme ve abonelik getirdiği
+    // RevenueCat'te görünsün (AdServices, kullanıcı izni gerektirmez).
+    try {
+      await Purchases.enableAdServicesAttributionTokenCollection();
+    } catch (e) {
+      debugPrint('⚠️ Apple Ads attribution could not be enabled: $e');
+    }
   }
 }
 
